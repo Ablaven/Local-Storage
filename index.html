@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -233,7 +233,34 @@
 
     .section { margin-bottom: 18px; }
 
-    .sidebar { position: sticky; top: 14px; }
+    .sidebar {
+      position: sticky;
+      top: 14px;
+      height: calc(100vh - 28px);
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+    }
+
+    /* Make the viewer content fill the card and allow scrolling inside. */
+    .viewerContent {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0; /* important for overflow inside flex */
+    }
+
+    .viewerBody {
+      flex: 1;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    @media (max-width: 980px) {
+      .sidebar {
+        height: auto;
+      }
+    }
 
     .viewerHeader {
       display: flex;
@@ -256,6 +283,11 @@
       vertical-align: top;
       font-family: var(--mono);
       font-size: 14px;
+
+      /* Do not cut off long keys/values */
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .table th {
@@ -752,14 +784,16 @@ localStorage.getItem("lastTab");</textarea>
         <h2>Storage viewer</h2>
         <button class="btn" id="btnViewerRefresh">Refresh</button>
       </div>
-      <div class="inner" style="padding:0;">
-        <table class="table" aria-label="Local Storage table">
-          <thead>
-            <tr><th style="width:45%">Key</th><th>Value (text)</th></tr>
-          </thead>
-          <tbody id="storageRows"></tbody>
-        </table>
-        <div class="emptyState" id="storageEmpty" hidden>Local Storage is empty.</div>
+      <div class="inner viewerContent" style="padding:0;">
+        <div class="viewerBody">
+          <table class="table" aria-label="Local Storage table">
+            <thead>
+              <tr><th style="width:45%">Key</th><th>Value (text)</th></tr>
+            </thead>
+            <tbody id="storageRows"></tbody>
+          </table>
+          <div class="emptyState" id="storageEmpty" hidden>Local Storage is empty.</div>
+        </div>
         <div class="inner" style="padding: 12px 14px; border-top: 1px solid var(--border);">
           <div class="smallNote">Local Storage is per browser. It is per website.</div>
         </div>
