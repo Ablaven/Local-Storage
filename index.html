@@ -1,0 +1,945 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JavaScript Local Storage</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --text: #eef2ff;
+      --muted: #b9c2e5;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(124,92,255,0.25), transparent 50%),
+        radial-gradient(1000px 700px at 90% 30%, rgba(45,212,191,0.18), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      font-size: 20px;
+    }
+
+    header {
+      padding: 44px 18px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(42px, 5vw, 64px);
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 22px;
+    }
+
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px 80px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card .inner { padding: 18px; }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 24px;
+    }
+
+    .muted { color: var(--muted); }
+
+    ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    .warning {
+      padding: 12px 14px;
+      background: rgba(255,107,107,0.12);
+      border: 1px solid rgba(255,107,107,0.35);
+      border-radius: 12px;
+      color: #ffd0d0;
+      margin-top: 12px;
+    }
+
+    .inlineBox {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .inlineBox { grid-template-columns: 1fr; }
+    }
+
+    .miniLabel {
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kv {
+      background: rgba(17,26,51,0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .kv .big {
+      font-size: 22px;
+      font-family: var(--mono);
+      background: rgba(0,0,0,0.2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow-x: auto;
+    }
+
+    .codeCard {
+      margin-top: 12px;
+      background: rgba(15,23,48,0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .codeTop {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+    }
+
+    .codeTop .left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124,92,255,0.18);
+      border: 1px solid rgba(124,92,255,0.35);
+      color: #dcd6ff;
+    }
+
+    .btn {
+      cursor: pointer;
+      font-size: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      transition: transform 0.06s ease, background 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover { background: rgba(255,255,255,0.12); }
+    .btn:active { transform: translateY(1px); }
+
+    .btnPrimary {
+      background: rgba(124,92,255,0.22);
+      border-color: rgba(124,92,255,0.55);
+    }
+
+    .btnPrimary:hover { background: rgba(124,92,255,0.30); }
+
+    .btnDanger {
+      background: rgba(255,107,107,0.18);
+      border-color: rgba(255,107,107,0.55);
+    }
+
+    textarea.code {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px;
+      border: 0;
+      outline: none;
+      resize: none; /* no manual resize. We auto-grow. */
+      overflow: hidden; /* no inner scrolling */
+      color: #eaffff;
+      background: rgba(0,0,0,0.25);
+      font-family: var(--mono);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .out {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      font-family: var(--mono);
+      font-size: 16px;
+    }
+
+    .out .row { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .badgeOk { color: #c6ffd7; }
+    .badgeErr { color: #ffd1d1; }
+
+    .out pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e9eeff;
+    }
+
+    .section { margin-bottom: 18px; }
+
+    .sidebar { position: sticky; top: 14px; }
+
+    .viewerHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.12);
+    }
+
+    .viewerHeader h2 { font-size: 22px; margin: 0; }
+
+    .table { width: 100%; border-collapse: collapse; }
+
+    .table th, .table td {
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+
+    .table th {
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .emptyState { padding: 12px; color: var(--muted); }
+
+    .smallNote { font-size: 16px; color: var(--muted); margin-top: 8px; }
+
+    .keyHint {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      font-family: var(--mono);
+      font-size: 14px;
+      color: #e9eeff;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JavaScript Local Storage</h1>
+    <p>Browser memory for simple data</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="card section" id="problem">
+        <div class="inner">
+          <h2>What problem it solves</h2>
+          <p>Local Storage keeps data after refresh.</p>
+
+          <div class="codeCard" aria-label="Refresh counter demo">
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Visual example</span>
+                <span class="muted">Refresh counter</span>
+              </div>
+              <button class="btn btnPrimary" id="btnRefresh">Refresh page</button>
+            </div>
+            <div class="inner" style="padding:12px;">
+              <div class="inlineBox">
+                <div class="kv">
+                  <div class="miniLabel">This number is saved</div>
+                  <div class="big"><span id="refreshCount">0</span></div>
+                  <div class="smallNote">Refresh. The number stays.</div>
+                </div>
+                <div class="kv">
+                  <div class="miniLabel">What is happening</div>
+                  <div class="big" style="font-family: var(--sans); font-size:18px;">
+                    We save a number.
+                    We read it after refresh.
+                  </div>
+                  <div class="smallNote">Key used: <span class="keyHint">demo_refresh_count</span></div>
+                </div>
+              </div>
+
+              <div class="codeCard" data-runner data-after-run="refreshDemo">
+                <div class="codeTop">
+                  <div class="left">
+                    <span class="pill">Editable code</span>
+                    <span class="muted">Try the refresh demo code</span>
+                  </div>
+                  <button class="btn btnPrimary" data-run>Run code</button>
+                </div>
+                <textarea class="code" spellcheck="false">// This code stores a random number ONE time.
+// Refresh the page.
+// The number stays the same.
+
+const key = "demo_refresh_count";
+let value = localStorage.getItem(key);
+
+if (value === null) {
+  value = String(Math.floor(Math.random() * 1000));
+  localStorage.setItem(key, value);
+}
+
+value;</textarea>
+                <div class="out" data-out>
+                  <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+                  <pre></pre>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="card section" id="when">
+        <div class="inner">
+          <h2>When to use it</h2>
+          <ul>
+            <li>Save theme color (example: "dark")</li>
+            <li>Save username (example: "Ali")</li>
+            <li>Save settings (example: sound on/off)</li>
+            <li>Save simple app state (example: last opened tab)</li>
+          </ul>
+
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Example: save theme</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">// Save a theme
+localStorage.setItem("theme", "dark");
+
+// Read it
+localStorage.getItem("theme");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <div class="warning">Not for passwords or private data</div>
+        </div>
+      </section>
+
+      <section class="card section" id="how">
+        <div class="inner">
+          <h2>How it works</h2>
+          <p>Data saves as key and value.</p>
+          <p>Value stores as text.</p>
+
+          <div class="inlineBox" aria-label="Key value visual">
+            <div class="kv">
+              <div class="miniLabel">Key</div>
+              <div class="big">"name"</div>
+            </div>
+            <div class="kv">
+              <div class="miniLabel">Value</div>
+              <div class="big">"Ali"</div>
+            </div>
+          </div>
+
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Key + value in action</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">// Save a key and value
+localStorage.setItem("pet", "cat");
+
+// Read it back
+localStorage.getItem("pet");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="smallNote">If you refresh the page, the value is still there.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="set">
+        <div class="inner">
+          <h2>Write your first Local Storage code</h2>
+          <p>We save one value.</p>
+
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Save a name</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("name", "Ali");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted">Click Run.</span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="smallNote">setItem saves data.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="get">
+        <div class="inner">
+          <h2>Read data from Local Storage</h2>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Read the name</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.getItem("name");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="smallNote">getItem reads data.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="update">
+        <div class="inner">
+          <h2>Update stored data</h2>
+          <p>Same key replaces old value.</p>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Overwrite the name</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("name", "Sara");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section" id="remove">
+        <div class="inner">
+          <h2>Delete one item</h2>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Remove the name</span>
+              </div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.removeItem("name");
+localStorage.getItem("name");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="smallNote">removeItem deletes one key.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="clear">
+        <div class="inner">
+          <h2>Clear everything</h2>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left">
+                <span class="pill">Editable code</span>
+                <span class="muted">Clear Local Storage</span>
+              </div>
+              <button class="btn btnDanger" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.clear();
+localStorage.length;</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="smallNote">clear deletes all stored data.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="mistakes">
+        <div class="inner">
+          <h2>Common mistakes</h2>
+
+          <h3>1) Forgetting quotes</h3>
+          <p class="muted">Keys and text need quotes.</p>
+          <div class="split">
+            <div class="codeCard" data-runner>
+              <div class="codeTop">
+                <div class="left"><span class="pill">Bad</span><span class="muted">This errors</span></div>
+                <button class="btn" data-run>Run code</button>
+              </div>
+              <textarea class="code" spellcheck="false">localStorage.setItem(name, Ali);</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+            <div class="codeCard" data-runner>
+              <div class="codeTop">
+                <div class="left"><span class="pill">Fix</span><span class="muted">Use quotes</span></div>
+                <button class="btn btnPrimary" data-run>Run code</button>
+              </div>
+              <textarea class="code" spellcheck="false">localStorage.setItem("name", "Ali");</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+          </div>
+
+          <h3>2) Using numbers without conversion</h3>
+          <p class="muted">Local Storage returns text.</p>
+          <div class="split">
+            <div class="codeCard" data-runner>
+              <div class="codeTop"><div class="left"><span class="pill">Problem</span><span class="muted">"1" + 1</span></div><button class="btn" data-run>Run code</button></div>
+              <textarea class="code" spellcheck="false">localStorage.setItem("score", "1");
+const score = localStorage.getItem("score");
+score + 1;</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+            <div class="codeCard" data-runner>
+              <div class="codeTop"><div class="left"><span class="pill">Fix</span><span class="muted">Number(...)</span></div><button class="btn btnPrimary" data-run>Run code</button></div>
+              <textarea class="code" spellcheck="false">localStorage.setItem("score", "1");
+const scoreText = localStorage.getItem("score");
+const scoreNumber = Number(scoreText);
+scoreNumber + 1;</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+          </div>
+
+          <h3>3) Expecting objects to store directly</h3>
+          <p class="muted">Use JSON.stringify and JSON.parse.</p>
+          <div class="split">
+            <div class="codeCard" data-runner>
+              <div class="codeTop"><div class="left"><span class="pill">Problem</span><span class="muted">Stores [object Object]</span></div><button class="btn" data-run>Run code</button></div>
+              <textarea class="code" spellcheck="false">const user = { name: "Ali", age: 20 };
+localStorage.setItem("user", user);
+localStorage.getItem("user");</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+            <div class="codeCard" data-runner>
+              <div class="codeTop"><div class="left"><span class="pill">Fix</span><span class="muted">JSON</span></div><button class="btn btnPrimary" data-run>Run code</button></div>
+              <textarea class="code" spellcheck="false">const user = { name: "Ali", age: 20 };
+localStorage.setItem("user", JSON.stringify(user));
+const userText = localStorage.getItem("user");
+JSON.parse(userText);</textarea>
+              <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section" id="practice">
+        <div class="inner">
+          <h2>Mini practice section</h2>
+          <p>Tasks:</p>
+          <ul>
+            <li>Save age</li>
+            <li>Read age</li>
+            <li>Update age</li>
+            <li>Delete age</li>
+          </ul>
+          <p class="smallNote">Use the key <span class="keyHint">"age"</span>.</p>
+
+          <div class="split">
+            <div>
+              <h3>Task 1: Save age</h3>
+              <div class="codeCard" data-runner>
+                <div class="codeTop"><div class="left"><span class="pill">You type</span><span class="muted">Save age</span></div><button class="btn btnPrimary" data-run>Run code</button></div>
+                <textarea class="code" spellcheck="false" placeholder="Type code here..."></textarea>
+                <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+              </div>
+            </div>
+            <div>
+              <h3>Task 2: Read age</h3>
+              <div class="codeCard" data-runner>
+                <div class="codeTop"><div class="left"><span class="pill">You type</span><span class="muted">Read age</span></div><button class="btn btnPrimary" data-run>Run code</button></div>
+                <textarea class="code" spellcheck="false" placeholder="Type code here..."></textarea>
+                <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="split" style="margin-top:12px;">
+            <div>
+              <h3>Task 3: Update age</h3>
+              <div class="codeCard" data-runner>
+                <div class="codeTop"><div class="left"><span class="pill">You type</span><span class="muted">Update age</span></div><button class="btn btnPrimary" data-run>Run code</button></div>
+                <textarea class="code" spellcheck="false" placeholder="Type code here..."></textarea>
+                <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+              </div>
+            </div>
+            <div>
+              <h3>Task 4: Delete age</h3>
+              <div class="codeCard" data-runner>
+                <div class="codeTop"><div class="left"><span class="pill">You type</span><span class="muted">Delete age</span></div><button class="btn btnDanger" data-run>Run code</button></div>
+                <textarea class="code" spellcheck="false" placeholder="Type code here..."></textarea>
+                <div class="out" data-out><div class="row"><strong>Result:</strong> <span class="muted"></span></div><pre></pre></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning" style="margin-top:14px;">
+            If you get an error, read the message.
+            Then fix your code.
+          </div>
+        </div>
+      </section>
+
+      <section class="card section" id="end">
+        <div class="inner">
+          <h2>You are ready</h2>
+          <p>You can now save, read, update, and delete data.</p>
+        </div>
+      </section>
+
+      <section class="card section" id="projects">
+        <div class="inner">
+          <h2>How people use Local Storage in real projects</h2>
+          <p>These are common and safe uses.</p>
+
+          <h3>1) Remember a theme</h3>
+          <p class="muted">Example: dark or light.</p>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left"><span class="pill">Editable code</span><span class="muted">Save + read theme</span></div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("theme", "dark");
+localStorage.getItem("theme");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <h3>2) Remember a username (for greeting)</h3>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left"><span class="pill">Editable code</span><span class="muted">Save + read username</span></div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("username", "Ali");
+"Hello, " + localStorage.getItem("username");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <h3>3) Remember simple settings</h3>
+          <p class="muted">Example: sound on/off.</p>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left"><span class="pill">Editable code</span><span class="muted">Save + read a setting</span></div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("sound", "on");
+localStorage.getItem("sound");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <h3>4) Remember simple app state</h3>
+          <p class="muted">Example: last opened tab.</p>
+          <div class="codeCard" data-runner>
+            <div class="codeTop">
+              <div class="left"><span class="pill">Editable code</span><span class="muted">Save + read last tab</span></div>
+              <button class="btn btnPrimary" data-run>Run code</button>
+            </div>
+            <textarea class="code" spellcheck="false">localStorage.setItem("lastTab", "home");
+localStorage.getItem("lastTab");</textarea>
+            <div class="out" data-out>
+              <div class="row"><strong>Result:</strong> <span class="muted"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <div class="warning" style="margin-top:14px;">
+            Do not store passwords.
+            Do not store private data.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="card sidebar" aria-label="Storage viewer">
+      <div class="viewerHeader">
+        <h2>Storage viewer</h2>
+        <button class="btn" id="btnViewerRefresh">Refresh</button>
+      </div>
+      <div class="inner" style="padding:0;">
+        <table class="table" aria-label="Local Storage table">
+          <thead>
+            <tr><th style="width:45%">Key</th><th>Value (text)</th></tr>
+          </thead>
+          <tbody id="storageRows"></tbody>
+        </table>
+        <div class="emptyState" id="storageEmpty" hidden>Local Storage is empty.</div>
+        <div class="inner" style="padding: 12px 14px; border-top: 1px solid var(--border);">
+          <div class="smallNote">Local Storage is per browser. It is per website.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function safeStringify(value) {
+      if (value === undefined) return "undefined";
+      if (value === null) return "null";
+      if (typeof value === "string") return value;
+      try { return JSON.stringify(value, null, 2); } catch { return String(value); }
+    }
+
+    function setOutput(outEl, ok, message, valueToShow) {
+      const row = outEl.querySelector('.row');
+      const pre = outEl.querySelector('pre');
+      const title = ok ? 'Result' : 'Error';
+      row.innerHTML = `<strong>${title}:</strong> <span class="${ok ? 'badgeOk' : 'badgeErr'}">${message}</span>`;
+
+      // Beginners get confused by "undefined".
+      // If there is no result, show nothing.
+      if (ok && valueToShow === undefined) {
+        pre.textContent = '';
+      } else {
+        pre.textContent = safeStringify(valueToShow);
+      }
+    }
+
+    function updateStorageViewer() {
+      const tbody = document.getElementById('storageRows');
+      const empty = document.getElementById('storageEmpty');
+      tbody.innerHTML = "";
+
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.sort((a, b) => a.localeCompare(b));
+
+      if (keys.length === 0) { empty.hidden = false; return; }
+      empty.hidden = true;
+
+      for (const k of keys) {
+        const v = localStorage.getItem(k);
+        const tr = document.createElement('tr');
+        const tdK = document.createElement('td');
+        const tdV = document.createElement('td');
+        tdK.textContent = k;
+        tdV.textContent = v;
+        tr.appendChild(tdK);
+        tr.appendChild(tdV);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function getLastMeaningfulLine(code) {
+      const lines = code.split(/\r?\n/);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('//')) continue;
+        return { index: i, line: lines[i] };
+      }
+      return null;
+    }
+
+    function runUserCode(code) {
+      // Learning tool only.
+      // Goal: run the code AND show the last line result.
+      // Example: if the last line is localStorage.getItem("name"); we show the value.
+
+      const last = getLastMeaningfulLine(code);
+
+      // If we cannot find a last line, just run.
+      if (!last) {
+        const wrapped = `"use strict";\nreturn (function(){\n${code}\n})();`;
+        return (new Function(wrapped))();
+      }
+
+      const lines = code.split(/\r?\n/);
+      const before = lines.slice(0, last.index).join('\n');
+      let lastLine = last.line;
+
+      // Remove a trailing semicolon so we can wrap it in ( ... ).
+      lastLine = lastLine.replace(/;\s*$/, '');
+
+      // Try the "return last line" version first.
+      // If the last line is not an expression (like an if block), this may fail.
+      try {
+        const wrapped = `"use strict";\nreturn (function(){\n${before}\nreturn (${lastLine});\n})();`;
+        return (new Function(wrapped))();
+      } catch {
+        // Fallback: just run the original code.
+        const wrapped = `"use strict";\nreturn (function(){\n${code}\n})();`;
+        return (new Function(wrapped))();
+      }
+    }
+
+    function updateRefreshCountNumber() {
+      const value = localStorage.getItem('demo_refresh_count');
+      document.getElementById('refreshCount').textContent = value === null ? '0' : value;
+    }
+
+    function afterRunHook(name) {
+      // Small hooks for special demos.
+      if (name === 'refreshDemo') {
+        updateRefreshCountNumber();
+      }
+    }
+
+    function autoGrowTextarea(textarea) {
+      // Make the box match its content height.
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    function wireRunners() {
+      // Make ALL code boxes fit their content.
+      document.querySelectorAll('textarea.code').forEach((t) => {
+        autoGrowTextarea(t);
+        t.addEventListener('input', () => autoGrowTextarea(t));
+      });
+
+      document.querySelectorAll('[data-runner]').forEach((runner) => {
+        const btn = runner.querySelector('[data-run]');
+        const textarea = runner.querySelector('textarea.code');
+        const out = runner.querySelector('[data-out]');
+        const afterRun = runner.getAttribute('data-after-run');
+
+        btn.addEventListener('click', () => {
+          const code = textarea.value;
+          try {
+            const result = runUserCode(code);
+            updateStorageViewer();
+            afterRunHook(afterRun);
+            if (result === undefined) {
+              setOutput(out, true, 'Saved.', result);
+            } else {
+              setOutput(out, true, 'Done.', result);
+            }
+          } catch (err) {
+            updateStorageViewer();
+            afterRunHook(afterRun);
+            setOutput(out, false, err && err.message ? err.message : String(err));
+          }
+
+          // In case the code box content changed a lot.
+          autoGrowTextarea(textarea);
+        });
+      });
+    }
+
+    function initRefreshCounterDemo() {
+      const key = 'demo_refresh_count';
+      let currentText = localStorage.getItem(key);
+
+      // First time on this page: store a random number.
+      // Next time (after refresh): read the same number.
+      if (currentText === null) {
+        const randomNumber = Math.floor(Math.random() * 1000);
+        localStorage.setItem(key, String(randomNumber));
+        currentText = String(randomNumber);
+      }
+
+      document.getElementById('refreshCount').textContent = currentText;
+
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        location.reload();
+      });
+    }
+
+    document.getElementById('btnViewerRefresh').addEventListener('click', updateStorageViewer);
+
+    initRefreshCounterDemo();
+    wireRunners();
+    updateStorageViewer();
+
+    // Keep viewer synced even if code changes localStorage.
+    window.addEventListener('storage', updateStorageViewer);
+  </script>
+</body>
+</html>
+
